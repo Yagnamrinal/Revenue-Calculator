@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cost & Revenue Calculator</title>
+    <style>
+        /* Base Reset & Typography */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #d32f2f; /* Red Background */
+            color: #000000; /* Black Text */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Calculator Container */
+        .calculator-card {
+            background-color: #ffffff; /* White Card */
+            width: 100%;
+            max-width: 1100px; /* Widened for 4-column layout */
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: #ffffff;
+            color: #000000;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #eeeeee;
+        }
+
+        .header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-body {
+            padding: 25px;
+        }
+
+        /* Grid Layout for Inputs - Now 4 Columns */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px; 
+        }
+
+        /* Form Groups */
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #000000;
+            font-size: 0.85rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #333;
+            border-radius: 6px;
+            font-size: 1rem;
+            color: #000;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #d32f2f;
+        }
+
+        /* Remove Number Arrows */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        input[readonly] {
+            background-color: #eee;
+            cursor: not-allowed;
+            color: #444;
+            font-weight: bold;
+        }
+
+        /* Highlighted readonly inputs */
+        input#totalProfit {
+            background-color: #e8f5e9; /* Light green to highlight profit */
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        /* Totals Section */
+        .totals-section {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 2px solid #000;
+            display: flex;
+            gap: 20px;
+        }
+
+        .total-box {
+            flex: 1; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            border: 1px solid #000;
+        }
+
+        .cost-box {
+            background-color: #ffffff;
+            color: #000000;
+        }
+
+        .revenue-box {
+            background-color: #000000;
+            color: #ffffff;
+        }
+
+        .revenue-box .input-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .revenue-box span.currency {
+            font-size: 1.4rem;
+            margin-right: 4px;
+        }
+
+        .revenue-box input {
+            background: transparent;
+            color: #ffffff;
+            border: none;
+            border-bottom: 1px dashed #ffffff;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: right;
+            width: 140px;
+            outline: none;
+            padding: 0;
+        }
+
+        .revenue-box input:focus {
+            border-bottom: 1px solid #ffffff;
+        }
+
+        /* Responsive behavior */
+        @media (max-width: 900px) {
+            .inputs-grid {
+                grid-template-columns: repeat(2, 1fr); /* 2 columns on medium screens */
+            }
+        }
+
+        @media (max-width: 600px) {
+            .inputs-grid {
+                grid-template-columns: 1fr; /* 1 column on phones */
+            }
+            .totals-section {
+                flex-direction: column; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator-card">
+        <div class="header">
+            <h2>Revenue Calculator</h2>
+        </div>
+        
+        <div class="form-body">
+            <!-- 4-Column Grid -->
+            <div class="inputs-grid">
+                
+                <!-- ROW 1 -->
+                <div class="form-group">
+                    <label for="grossValue">Gross Rate (₹)</label>
+                    <input type="number" id="grossValue" placeholder="Enter amount" oninput="onGrossInput()">
+                </div>
+
+                <div class="form-group">
+                    <label for="netCardRate">Net Card Rate (₹)</label>
+                    <input type="number" id="netCardRate" placeholder="Enter amount" oninput="onNetInput()">
+                </div>
+
+                <div class="form-group">
+                    <label for="ongroundCost">Onground Cost (₹)</label>
+                    <input type="number" id="ongroundCost" value="15000" oninput="onForwardCalc()">
+                </div>
+
+                <div class="form-group">
+                    <label for="auditCost">Audit Cost (₹)</label>
+                    <input type="number" id="auditCost" value="4000" oninput="onForwardCalc()">
+                </div>
+
+                <!-- ROW 2 -->
+                <div class="form-group">
+                    <label for="eventInsurance">Event Insurance</label>
+                    <input type="number" id="eventInsurance" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="profitPercent">Profit Percentage (%)</label>
+                    <input type="number" id="profitPercent" value="25" oninput="onForwardCalc()">
+                </div>
+
+                <div class="form-group">
+                    <label for="legalCost">Legal Cost</label>
+                    <input type="number" id="legalCost" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label for="totalProfit">Total Profit (₹)</label>
+                    <input type="text" id="totalProfit" readonly>
+                </div>
+
+            </div>
+
+            <!-- Totals Section -->
+            <div class="totals-section">
+                <div class="total-box cost-box">
+                    <span>Total Costing:</span>
+                    <span id="totalCostDisplay">₹0.00</span>
+                </div>
+                
+                <div class="total-box revenue-box">
+                    <span>Total Revenue:</span>
+                    <div class="input-wrapper">
+                        <span class="currency">₹</span>
+                        <input type="number" id="totalRevenue" oninput="onReverseCalc()">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Helper to grab all current values
+        function getValues() {
+            return {
+                gross: parseFloat(document.getElementById('grossValue').value) || 0,
+                net: parseFloat(document.getElementById('netCardRate').value) || 0,
+                onground: parseFloat(document.getElementById('ongroundCost').value) || 0,
+                audit: parseFloat(document.getElementById('auditCost').value) || 0,
+                profitPercent: parseFloat(document.getElementById('profitPercent').value) || 0,
+                revenue: parseFloat(document.getElementById('totalRevenue').value) || 0
+            };
+        }
+
+        // Triggered when user types in Gross Rate
+        function onGrossInput() {
+            const vals = getValues();
+            const net = vals.gross * 0.85;
+            document.getElementById('netCardRate').value = net.toFixed(2);
+            onForwardCalc(); 
+        }
+
+        // Triggered when user types in Net Card Rate
+        function onNetInput() {
+            const vals = getValues();
+            const gross = vals.net / 0.85;
+            document.getElementById('grossValue').value = gross.toFixed(2);
+            onForwardCalc(); 
+        }
+
+        // Forward Calculation (Triggered by changing Costs or Profit %)
+        function onForwardCalc() {
+            const vals = getValues();
+            
+            // Calculate Event Insurance based on Onground Cost (0.22 per 100 Rs = 0.0022 multiplier)
+            const eventInsurance = vals.onground * 0.0022;
+            document.getElementById('eventInsurance').value = eventInsurance.toFixed(2);
+
+            // Subtotal of fixed costs
+            const netSubtotal = vals.net + vals.onground + vals.audit + eventInsurance;
+            
+            // To find Total Revenue based on a desired Profit Percentage:
+            // Math: Revenue = Subtotal + Legal + (Revenue * Profit%)
+            const p = vals.profitPercent / 100;
+            
+            // Prevent dividing by zero or going negative if user types 100% or more profit
+            let totalRevenue = 0;
+            let legalCost = 0;
+            
+            if (p < 0.99) { 
+                // Calculate theoretical total revenue first to find the legal cost
+                const theoreticalRevenue = netSubtotal / (1 - p - 0.0025);
+                legalCost = Math.round(theoreticalRevenue * 0.0025);
+                
+                // Final revenue adjusting for the exact rounded legal cost
+                totalRevenue = (netSubtotal + legalCost) / (1 - p);
+            } else {
+                totalRevenue = netSubtotal; // Safe fallback
+            }
+            
+            const totalCost = netSubtotal + legalCost;
+            const totalProfit = totalRevenue - totalCost;
+
+            // Update UI 
+            document.getElementById('legalCost').value = legalCost;
+            document.getElementById('totalProfit').value = totalProfit.toFixed(2);
+            document.getElementById('totalCostDisplay').innerText = totalCost.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            document.getElementById('totalRevenue').value = totalRevenue.toFixed(2);
+        }
+
+        // Reverse Calculation (Triggered when user edits Total Revenue directly)
+        function onReverseCalc() {
+            const vals = getValues();
+            
+            // Calculate Event Insurance 
+            const eventInsurance = vals.onground * 0.0022;
+            document.getElementById('eventInsurance').value = eventInsurance.toFixed(2);
+
+            const netSubtotal = vals.net + vals.onground + vals.audit + eventInsurance;
+            const totalRevenue = vals.revenue;
+            
+            // Round the legal cost to the nearest whole number
+            const legalCost = Math.round(totalRevenue * 0.0025);
+            const totalCost = netSubtotal + legalCost;
+            
+            // Total Profit = Revenue - Costing
+            const totalProfit = totalRevenue - totalCost;
+            
+            // Calculate what the resulting Profit Percentage is
+            let newProfitPercent = 0;
+            if (totalRevenue > 0) {
+                newProfitPercent = (totalProfit / totalRevenue) * 100;
+            }
+
+            // Update UI 
+            document.getElementById('legalCost').value = legalCost;
+            document.getElementById('totalProfit').value = totalProfit.toFixed(2);
+            document.getElementById('profitPercent').value = newProfitPercent.toFixed(2);
+            document.getElementById('totalCostDisplay').innerText = totalCost.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+
+        // Initialize calculations on page load
+        window.onload = function() {
+            onForwardCalc();
+        };
+    </script>
+</body>
+</html>
